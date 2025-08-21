@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  backend:
+    # Dockerfileを使ってバックエンドコンテナをビルド
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: task-app-backend
+    ports:
+      - "3000:3000"
+    # ソースコードをコンテナに同期
+    volumes:
+      - ./backend:/app
+      - /app/node_modules # ホストのnode_modulesを上書きしないようにする
+    # データベースコンテナが起動するまで待機
+    depends_on:
+      - db
+    env_file:
+      - .env
+
+  db:
+    # MySQL 8.0 の公式イメージを使用
+    image: mysql:8.0
+    container_name: task-app-db
+    ports:
+      - "3307:3306"
+    # 初期化スクリプトをコンテナにマウント
+    volumes:
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql # データを永続化するボリューム
+    env_file:
+      - .env
+    environment:
+      # rootユーザーのパスワードは直接定義しておくと便利です
+      MYSQL_ROOT_PASSWORD: root_password 
+
+  adminer:
+    # Adminerの公式イメージを使用
+    image: adminer:4.8.1
+    container_name: task-app-adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db # データベースが起動してからAdminerを起動
+
+volumes:
+  db_data: # dbサービスで使用するボリュームを定義

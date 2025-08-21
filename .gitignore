@@ -1,0 +1,12 @@
+# Node.js
+backend
+/backend/node_modules
+backend/package-lock.json
+backend/package.json
+backend/app.js
+# Docker
+# ボリュームに永続化されるデータディレクトリ
+/db_data/
+
+# .env ファイル (環境変数)
+.env
